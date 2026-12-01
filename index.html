@@ -2910,7 +2910,8 @@ TALK_GAMES.myday = ctx => {
       sfx.win(); tq.hidden = true; opts.innerHTML = '';
       show.innerHTML = `<div class="tstory">${lines.map(([e, s]) => `<p><span>${e}</span>${esc(s)}</p>`).join('')}</div>
         <div class="row"><button class="btn alt" id="tAll">${zy('🔊 聽我的一天')}</button><button class="btn" id="tEnd">${zy('完成！')}</button></div>`;
-      $('#tAll').onclick = () => speakSeq(lines.map(([, s]) => [s, false, SRATE]));
+      // one sentence at a time, slower, with a second's pause between them
+      $('#tAll').onclick = () => speakPaced(lines.map(([, s]) => [s, false, SRATE * .8, 1000]));
       $('#tEnd').onclick = () => ctx.done(0);
       return;
     }
@@ -3008,7 +3009,7 @@ TALK_GAMES.story = ctx => {
       sfx.win(); go.hidden = true;
       show.innerHTML = `<div class="tstory">${pages.map(([e, s]) => `<p><span>${e}</span>${esc(s)}</p>`).join('')}</div>
         <div class="row"><button class="btn alt" id="tAll">${zy('🔊 聽整個故事')}</button><button class="btn" id="tEnd">${zy('完成！')}</button></div>`;
-      $('#tAll').onclick = () => speakSeq(pages.map(([, s]) => [s, false, SRATE]));
+      $('#tAll').onclick = () => speakPaced(pages.map(([, s]) => [s, false, SRATE * .8, 1000]));
       $('#tEnd').onclick = () => ctx.done(0);
       return;
     }
