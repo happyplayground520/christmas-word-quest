@@ -2194,11 +2194,12 @@ function makeMissions(p) {
       .forEach(st => qc.push({ key: `s:secret:${st.id}`, goal: 1, sec: 1, id: st.id, icon: st.icon, text: `去「祕密任務」玩「${st.name}」` }));
   }
   if (qc.length && list.length < 3) list.push(pickOne(qc));
-  // one conversation practice a day: "What do you like?" in any level, or the talking stages of the secret sentence area
-  const cc = [], like = talkOf(2, 'basic');
+  // one conversation practice a day: "How was your day?" whenever it is open, to get ready for class;
+  // before that, "What do you like?" in any level or the talking stages of the secret sentence area
+  const mc = [], cc = [], like = talkOf(2, 'basic');
   Object.keys(VERSIONS).filter(v => p.levels[v]).forEach(ver => {
     const st = p.levels[ver].stars;
-    if ((st['1-3'] || 0) > 0) cc.push({ key: `side:${ver}:${MYDAY.id}`, goal: 1, ver, side: MYDAY.id, w: MYDAY.w, icon: MYDAY.icon, text: `玩「${VERSIONS[ver].name}」${MYDAY.name}` });
+    if ((st['1-3'] || 0) > 0) mc.push({ key: `side:${ver}:${MYDAY.id}`, goal: 1, ver, side: MYDAY.id, w: MYDAY.w, icon: MYDAY.icon, text: `玩「${VERSIONS[ver].name}」${MYDAY.name}` });
     if ((st['2-4'] || 0) > 0 && (st['3-2'] || 0) > 0) cc.push({ key: `side:${ver}:${like.id}`, goal: 1, ver, side: like.id, w: like.w, icon: like.icon, text: `玩「${VERSIONS[ver].name}」${like.name}` });
   });
   if (secretOn(p)) {
@@ -2206,7 +2207,8 @@ function makeMissions(p) {
     SSTAGES.filter(st => st.a === 2 && ['call', 'album', 'today', 'interview'].includes(st.kind) && (st.k === 0 || (ss[`s3-${st.k}`] || 0) > 0))
       .forEach(st => cc.push({ key: `s:secret:${st.id}`, goal: 1, sec: 1, id: st.id, icon: st.icon, text: `去「祕密任務」玩「${st.name}」` }));
   }
-  if (cc.length && list.length < 3) list.push(pickOne(cc));
+  const talks = mc.length ? mc : cc;
+  if (talks.length && list.length < 3) list.push(pickOne(talks));
   const cands = shuffle(Object.keys(VERSIONS).filter(v => p.levels[v]).flatMap(ver =>
     STAGES.filter(st => stageOpenIn(ver, st, p) && !(c && !c.done && c.ver === ver && c.id === st.id)).map(st => ({ ver, st, kind: realKind(st, ver) }))));
   for (const x of cands) {
@@ -2225,9 +2227,9 @@ function dailyState() {
   const p = P(), t = todayStr();
   if (p.daily.date !== t) p.daily = { date: t, correct: 0, played: 0, three: 0 };
   // a list made before the question and conversation missions existed is made again, unless a mission on it is already done
-  if (p.daily.list && (p.daily.qv || 0) < 2 && !p.daily.got.some(Boolean)) delete p.daily.list;
+  if (p.daily.list && (p.daily.qv || 0) < 3 && !p.daily.got.some(Boolean)) delete p.daily.list;
   if (!p.daily.list) {
-    p.daily.list = makeMissions(p); p.daily.got = p.daily.list.map(() => 0); p.daily.qv = 2;
+    p.daily.list = makeMissions(p); p.daily.got = p.daily.list.map(() => 0); p.daily.qv = 3;
     // today's single mission from before was already paid
     if (p.daily.done) p.daily.got[0] = 1;
   }
