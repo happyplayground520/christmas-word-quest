@@ -2758,7 +2758,7 @@ const TALK_GAMES = {};
 // question review side quest: hear a question and pick the answer, or read an answer and pick its question word
 const QDET = { id: 'qdet', w: 1, after: '2-3', talk: 'qdet', name: '問句小偵探', icon: '🔍', hint: '聽問句找答案，看答案找問句' };
 const QDET_POS = { wide: [34, 86], tall: [14, 66] };
-const QDET_WORDS = { who: ['👤', 'Who', '誰'], what: ['🎁', 'What', '什麼'], where: ['📍', 'Where', '哪裡'], when: ['⏰', 'When', '什麼時候'] };
+const QDET_WORDS = { which: ['👆', 'Which', '哪一個'], who: ['👤', 'Who', '誰'], what: ['🎁', 'What', '什麼'], where: ['📍', 'Where', '哪裡'], when: ['⏰', 'When', '什麼時候'] };
 // each little scene answers all four questions: [short answer] and [question, full answer]
 const QSCENES = {
   basic: [
@@ -2800,10 +2800,30 @@ const QSCENES = {
       q: { who: ['Who gave you a card?', 'My best friend gave me a Christmas card.'], what: ['What did she give you?', 'She gave me a Christmas card with a star.'], where: ['Where did she give it to you?', 'She gave it to me at school.'], when: ['When did she give it to you?', 'She gave it to me last Friday.'] } }
   ]
 };
+// the Which question of each scene, in the same order as the scenes: [short answer], [question, full answer]
+const QWHICH = {
+  basic: [[['🍪', 'the big one'], ['Which cookie is big?', 'The big one.']],
+    [['🎁', 'the red one'], ['Which gift is red?', 'The red one.']],
+    [['🎈', 'the pink one'], ['Which balloon is hers?', 'The pink one.']],
+    [['🚗', 'the blue one'], ["Which car is Dad's?", 'The blue one.']],
+    [['🧣', 'the long one'], ["Which scarf is Grandma's?", 'The long one.']],
+    [['⛄', 'the big one'], ['Which snowman is his?', 'The big one.']]],
+  adv: [[['🍪', 'the big one'], ['Which cookie do you want?', 'I want the big one.']],
+    [['🎁', 'the red one'], ['Which present is yours?', 'The red one is mine.']],
+    [['🎹', 'the white one'], ['Which piano does she play?', 'She plays the white one.']],
+    [['📖', 'the blue one'], ['Which book does he read?', 'He reads the blue one.']],
+    [['⛸️', 'the white ones'], ['Which skates are his?', 'The white ones are his.']]],
+  pro: [[['🍪', 'the star-shaped ones'], ['Which cookies do you like best?', 'I like the star-shaped ones best.']],
+    [['🎁', 'the biggest one'], ['Which present did Santa leave for you?', 'He left the biggest one for me.']],
+    [['⛄', 'the taller one'], ['Which snowman did you build?', 'We built the taller one by the gate.']],
+    [['🧣', 'the long red one'], ['Which scarf is she knitting for you?', 'She is knitting the long red one for me.']],
+    [['💌', 'the one with a star'], ['Which card did she give you?', 'She gave me the one with a star.']]]
+};
+Object.entries(QWHICH).forEach(([lv, list]) => list.forEach(([slot, qa], n) => { QSCENES[lv][n].which = slot; QSCENES[lv][n].q.which = qa; }));
 TALK_GAMES.qdet = ctx => {
-  const scenes = QSCENES[talkLv(ctx)], kinds = ['who', 'what', 'where', 'when'];
+  const scenes = QSCENES[talkLv(ctx)], kinds = ['who', 'what', 'where', 'when', 'which'];
   // six rounds: every question word comes up, hearing a question and reading an answer take turns
-  const plan = [...shuffle(kinds), ...sample(kinds, 2)].map((k, n) => ({ k, sc: pickOne(scenes), find: n % 2 ? 'question' : 'answer' }));
+  const plan = [...shuffle(kinds), ...sample(kinds, 1)].map((k, n) => ({ k, sc: pickOne(scenes), find: n % 2 ? 'question' : 'answer' }));
   // slower than the usual voice, so short words like in, on and at can be heard
   const R = SRATE * .8;
   let i = 0, mistakes = 0;
@@ -2814,21 +2834,23 @@ TALK_GAMES.qdet = ctx => {
     if (i >= plan.length) { sfx.win(); speak('Great detective work!', .9); later(() => ctx.done(mistakes), 1600); return; }
     const { k, sc, find } = plan[i], [q, a] = sc.q[k]; let wrong = false;
     const miss = () => { if (!wrong) mistakes++; wrong = true; };
-    scene.innerHTML = kinds.map(x => `<span>${sc[x][0]}</span>`).join('');
+    scene.innerHTML = ['who', 'what', 'where', 'when'].map(x => `<span>${sc[x][0]}</span>`).join('');
+    // four choices: the right one and three of the other kinds
+    const four = shuffle([k, ...sample(kinds.filter(x => x !== k), 3)]);
     show.innerHTML = ''; tq.hidden = false;
     if (find === 'answer') {
       // hear the question, find the answer that fits its question word
       showSent(tq, q, '', R); tq.insertAdjacentHTML('beforeend', `<p class="sub">${zy('聽問題，選出對的答案')}</p>`);
       later(() => speak(q, R), 300);
-      talkOpts(opts, shuffle(kinds.map(x => sc[x])), o => o === sc[k],
+      talkOpts(opts, four.map(x => sc[x]), o => o === sc[k],
         () => { opts.innerHTML = ''; tq.hidden = true; showSent(show, a, sc[k][0], R); i++; later(() => talkSay(ctx, `${q} ${a}`, round, R), 500); }, miss);
     } else {
       // read the answer, find which question it answers
       showSent(tq, a, '', R); tq.insertAdjacentHTML('beforeend', `<p class="sub">${zy('這句話在回答哪一種問題？')}</p>`);
       later(() => speak(a, R), 300);
-      talkOpts(opts, kinds.map(x => [QDET_WORDS[x][0], QDET_WORDS[x][1]]), o => o[1] === QDET_WORDS[k][1],
+      talkOpts(opts, four.map(x => [QDET_WORDS[x][0], QDET_WORDS[x][1]]), o => o[1] === QDET_WORDS[k][1],
         () => { opts.innerHTML = ''; tq.hidden = true; showSent(show, q, QDET_WORDS[k][0], R); i++; later(() => talkSay(ctx, `${q} ${a}`, round, R), 500); }, miss);
-      opts.querySelectorAll('.tob').forEach((b, n) => b.insertAdjacentHTML('beforeend', `<span class="qzh">${zy(QDET_WORDS[kinds[n]][2])}</span>`));
+      opts.querySelectorAll('.tob').forEach((b, n) => b.insertAdjacentHTML('beforeend', `<span class="qzh">${zy(QDET_WORDS[four[n]][2])}</span>`));
     }
   }
   round();
