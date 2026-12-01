@@ -1079,6 +1079,9 @@ button.chip:active { background: var(--night-2); }
 .tipen .say { width: 60px; height: 60px; font-size: 26px; }
 
 /* the child says it: the snowman grows while she or he talks */
+.sayover.hearover { place-items: end center; background: rgba(8,16,36,.25); }
+.hearbar { width: min(720px, 100%); background: var(--snow); color: var(--ink); border-radius: 26px; padding: 12px 20px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; box-shadow: 0 8px 0 var(--frost-d); }
+.hearbar .say { width: 56px; height: 56px; font-size: 24px; }
 .sayover { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; background: rgba(8,16,36,.6); animation: fadein .25s; }
 @keyframes fadein { from { opacity: 0; } }
 .saycard { position: relative; width: min(720px, 100%); max-height: 100%; overflow: auto; background: var(--snow); color: var(--ink); border-radius: 30px; padding: 16px 22px 20px;
@@ -6492,8 +6495,17 @@ function sFinishRound(ctx, q, wrong, sentence, next) {
 function sayOrHear(ctx, sentence, next, rate = SRATE) {
   ctx.sayN = (ctx.sayN || 0) + 1;
   if (ctx.sayN % 2) { sayAlong(sentence, next, rate); return; }
-  toast('👂 聽一聽這句');
-  speakThen(sentence, rate, () => later(next, 700));
+  // a listen-only turn: the sentence is read, and the child moves on when ready, to take it in
+  const r = run, bar = document.createElement('div'); bar.className = 'sayover hearover';
+  bar.innerHTML = `<div class="hearbar"><p class="saytop">${zy('👂 聽一聽這句')}</p><div class="saysent">${esc(sentence)}</div>
+    <div class="row"><button class="say" aria-label="再聽一次">🔊</button><button class="btn" data-go>${zy('下一題 ➜')}</button></div></div>`;
+  document.body.appendChild(bar);
+  bar.querySelector('.say').onclick = () => speak(sentence, rate);
+  bar.querySelector('[data-go]').onclick = () => {
+    bar.remove(); paceToken++; if (canSpeak) speechSynthesis.cancel();
+    if (r === run && r && r.alive) next();
+  };
+  speakThen(sentence, rate, () => {});
 }
 // gift box in a colour; size 'big' | 'small' | ''
 const giftHTML = (c, size = '') => `<span class="gift ${size}" style="--g:${COLOR[c]};--r:${c === 'yellow' || c === 'orange' ? '#e5484d' : '#ffc53d'}"></span>`;
