@@ -2882,19 +2882,24 @@ const EXTRA_TALKS = [MYDAY, QDET];
 const MY_BREAKFAST = [['🍞', 'bread'], ['🥚', 'eggs'], ['🥣', 'cereal'], ['🥞', 'pancakes'], ['🍙', 'a rice ball'], ['🥪', 'a sandwich'], ['🍚', 'rice']];
 const MY_LUNCH = [['🍚', 'rice'], ['🍜', 'noodles'], ['🍝', 'pasta'], ['🥟', 'dumplings'], ['🍲', 'soup'], ['🍕', 'pizza'], ['🥗', 'salad'], ['🍔', 'a hamburger']];
 const MY_DINNER = [['🍛', 'curry'], ['🍚', 'rice'], ['🍜', 'noodles'], ['🍗', 'chicken'], ['🐟', 'fish'], ['🥟', 'dumplings'], ['🍝', 'pasta']];
+const MY_PLACES = [['🏫', 'school'], ['🏞️', 'the park'], ['🏬', 'the department store'], ['🛒', 'the supermarket'],
+  ['📚', 'the bookstore'], ['🏛️', 'the library'], ['🏮', 'the night market'], ['🏠', "my friend's house"]];
 const MYDAY_ROUNDS = {
   basic: [{ q: 'What did you eat for breakfast?', zh: '你早餐吃了什麼？', tpl: 'I ate ___.', opts: MY_BREAKFAST },
     { q: 'What did you eat for lunch?', zh: '你午餐吃了什麼？', tpl: 'I ate ___.', opts: MY_LUNCH },
+    { q: 'Where did you go today?', zh: '你今天去了哪裡？', tpl: 'I went to ___.', opts: MY_PLACES },
     { q: 'What did you do today?', zh: '你今天做了什麼？', tpl: 'I ___ today.', opts: [['⚽', 'played'], ['📖', 'read'], ['🎨', 'drew'], ['🎤', 'sang'], ['💃', 'danced']] },
     { q: 'What did you eat for dinner?', zh: '你晚餐吃了什麼？', tpl: 'I ate ___.', opts: MY_DINNER },
     { q: 'How was your day?', zh: '你今天過得怎麼樣？', tpl: 'It was ___.', opts: [['😊', 'good'], ['🤩', 'great'], ['😄', 'fun'], ['🙂', 'OK']] }],
   adv: [{ q: 'What did you eat for breakfast?', zh: '你早餐吃了什麼？', tpl: 'I ate ___ for breakfast.', opts: MY_BREAKFAST },
     { q: 'What did you eat for lunch?', zh: '你午餐吃了什麼？', tpl: 'I ate ___ for lunch.', opts: MY_LUNCH },
+    { q: 'Where did you go today?', zh: '你今天去了哪裡？', tpl: 'I went to ___ today.', opts: MY_PLACES },
     { q: 'What did you do today?', zh: '你今天做了什麼？', tpl: 'I ___ today.', opts: [['⚽', 'played with my friends'], ['📖', 'read a book'], ['🎨', 'drew a picture'], ['🚲', 'rode my bike'], ['🧩', 'did a puzzle']] },
     { q: 'What did you eat for dinner?', zh: '你晚餐吃了什麼？', tpl: 'I ate ___ for dinner.', opts: MY_DINNER },
     { q: 'How was your day?', zh: '你今天過得怎麼樣？', tpl: 'My day was ___.', opts: [['😄', 'fun'], ['🤩', 'great'], ['😊', 'good'], ['🏃', 'busy']] }],
   pro: [{ q: 'What did you have for breakfast this morning?', zh: '你今天早上早餐吃了什麼？', tpl: 'I had ___ for breakfast this morning.', opts: MY_BREAKFAST },
     { q: 'What did you eat for lunch at school?', zh: '你在學校午餐吃了什麼？', tpl: 'I ate ___ for lunch at school.', opts: MY_LUNCH },
+    { q: 'Where did you go today?', zh: '你今天去了哪裡？', tpl: 'Today, I went to ___ with my mom.', opts: MY_PLACES },
     { q: 'What did you do after school?', zh: '你放學後做了什麼？', tpl: 'After school, I ___.', opts: [['⚽', 'played soccer with my friends'], ['📖', 'read a book with my mom'], ['🎹', 'practiced the piano'], ['🏊', 'went swimming with my dad'], ['✏️', 'did my homework']] },
     { q: 'What did your family eat for dinner?', zh: '你們家晚餐吃了什麼？', tpl: 'We ate ___ for dinner together.', opts: MY_DINNER },
     { q: 'How was your day today?', zh: '你今天過得怎麼樣？', tpl: 'My day was ___.', opts: [['🤩', 'really great'], ['😊', 'very good'], ['🏃', 'busy but fun'], ['😌', 'nice and calm']] }]
