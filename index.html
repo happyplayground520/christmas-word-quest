@@ -2187,6 +2187,18 @@ function makeMissions(p) {
       .forEach(st => qc.push({ key: `s:secret:${st.id}`, goal: 1, sec: 1, id: st.id, icon: st.icon, text: `去「祕密任務」玩「${st.name}」` }));
   }
   if (qc.length && list.length < 3) list.push(pickOne(qc));
+  // one conversation practice a day: "What do you like?" in any level, or the talking stages of the secret sentence area
+  const cc = [], like = talkOf(2, 'basic');
+  Object.keys(VERSIONS).filter(v => p.levels[v]).forEach(ver => {
+    const st = p.levels[ver].stars;
+    if ((st['2-4'] || 0) > 0 && (st['3-2'] || 0) > 0) cc.push({ key: `side:${ver}:${like.id}`, goal: 1, ver, side: like.id, w: like.w, icon: like.icon, text: `玩「${VERSIONS[ver].name}」${like.name}` });
+  });
+  if (secretOn(p)) {
+    const ss = (p.levels.secret || { stars: {} }).stars;
+    SSTAGES.filter(st => st.a === 2 && ['call', 'album', 'today', 'interview'].includes(st.kind) && (st.k === 0 || (ss[`s3-${st.k}`] || 0) > 0))
+      .forEach(st => cc.push({ key: `s:secret:${st.id}`, goal: 1, sec: 1, id: st.id, icon: st.icon, text: `去「祕密任務」玩「${st.name}」` }));
+  }
+  if (cc.length && list.length < 3) list.push(pickOne(cc));
   const cands = shuffle(Object.keys(VERSIONS).filter(v => p.levels[v]).flatMap(ver =>
     STAGES.filter(st => stageOpenIn(ver, st, p) && !(c && !c.done && c.ver === ver && c.id === st.id)).map(st => ({ ver, st, kind: realKind(st, ver) }))));
   for (const x of cands) {
@@ -2204,10 +2216,10 @@ function makeMissions(p) {
 function dailyState() {
   const p = P(), t = todayStr();
   if (p.daily.date !== t) p.daily = { date: t, correct: 0, played: 0, three: 0 };
-  // a list made before the question missions existed is made again, unless a mission on it is already done
-  if (p.daily.list && !p.daily.qv && !p.daily.got.some(Boolean)) delete p.daily.list;
+  // a list made before the question and conversation missions existed is made again, unless a mission on it is already done
+  if (p.daily.list && (p.daily.qv || 0) < 2 && !p.daily.got.some(Boolean)) delete p.daily.list;
   if (!p.daily.list) {
-    p.daily.list = makeMissions(p); p.daily.got = p.daily.list.map(() => 0); p.daily.qv = 1;
+    p.daily.list = makeMissions(p); p.daily.got = p.daily.list.map(() => 0); p.daily.qv = 2;
     // today's single mission from before was already paid
     if (p.daily.done) p.daily.got[0] = 1;
   }
@@ -2479,7 +2491,7 @@ $('#missionBox').onclick = e => {
   const d = dailyState(), k = +b.dataset.k, m = d.list[k]; if (!m || d.got[k]) return;
   if (m.chal) { goChallenge(); return; }
   if (m.sec) { version = 'secret'; curWorld = SSTAGES.find(st => st.id === m.id).a; show('map'); return; }
-  if (m.side) { version = m.ver; curWorld = QDET.w; show('map'); return; }
+  if (m.side) { version = m.ver; curWorld = m.w ?? QDET.w; show('map'); return; }
   if (m.ver) { version = m.ver; curWorld = STAGES.find(st => st.id === m.id).w; show('map'); }
 };
 $('#cabinBtn').onclick = () => show('cabin');
