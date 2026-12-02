@@ -2186,7 +2186,7 @@ function makeMissions(p) {
   }
   const qc = [];
   Object.keys(VERSIONS).filter(v => p.levels[v]).forEach(ver => {
-    if ((p.levels[ver].stars['2-3'] || 0) > 0) qc.push({ key: `side:${ver}:${QDET.id}`, goal: 1, ver, side: QDET.id, icon: QDET.icon, text: `玩「${VERSIONS[ver].name}」${QDET.name}` });
+    if (QDET.vers.includes(ver) && (p.levels[ver].stars['2-3'] || 0) > 0) qc.push({ key: `side:${ver}:${QDET.id}`, goal: 1, ver, side: QDET.id, icon: QDET.icon, text: `玩「${VERSIONS[ver].name}」${QDET.name}` });
   });
   if (secretOn(p)) {
     const ss = (p.levels.secret || { stars: {} }).stars;
@@ -2227,9 +2227,9 @@ function dailyState() {
   const p = P(), t = todayStr();
   if (p.daily.date !== t) p.daily = { date: t, correct: 0, played: 0, three: 0 };
   // a list made before the question and conversation missions existed is made again, unless a mission on it is already done
-  if (p.daily.list && (p.daily.qv || 0) < 4 && !p.daily.got.some(Boolean)) delete p.daily.list;
+  if (p.daily.list && (p.daily.qv || 0) < 5 && !p.daily.got.some(Boolean)) delete p.daily.list;
   if (!p.daily.list) {
-    p.daily.list = makeMissions(p); p.daily.got = p.daily.list.map(() => 0); p.daily.qv = 4;
+    p.daily.list = makeMissions(p); p.daily.got = p.daily.list.map(() => 0); p.daily.qv = 5;
     // today's single mission from before was already paid
     if (p.daily.done) p.daily.got[0] = 1;
   }
@@ -2558,7 +2558,8 @@ function renderMap() {
       <span class="orb"><span class="ico">${td.icon}</span><span class="tmic">🎤</span></span><span class="name">${zy(td.name)}</span>
       ${o ? '' : `<span class="cond">${zy(`過了 ${td.after} 就會打開`)}</span>`}</button>`;
   })();
-  const qd = EXTRA_TALKS.find(x => x.w === curWorld) || null, qp = QDET_POS[pos === NODE_POS.tall ? 'tall' : 'wide'], [qx, qy] = pts[2];
+  // a side quest may be kept to some levels for now
+  const qd = EXTRA_TALKS.find(x => x.w === curWorld && (!x.vers || x.vers.includes(version))) || null, qp = QDET_POS[pos === NODE_POS.tall ? 'tall' : 'wide'], [qx, qy] = pts[2];
   const qnode = !qd ? '' : (() => {
     const o = sideOpen(qd), dn = (l.sides[qd.id] || 0) > 0;
     return `<button class="station sidequest talkq ${o ? (dn ? 'done' : 'next') : 'locked'}" data-qdet="${qd.id}" style="--x:${qp[0]}%;--y:${qp[1]}%" aria-label="${qd.name}">
@@ -2778,7 +2779,7 @@ function talkOpts(host, opts, isRight, onRight, onWrong) {
 const talkSay = (ctx, s, next, rate) => { ctx.learned.add(s); sayOrHear(ctx, s, next, rate); };
 const TALK_GAMES = {};
 // question review side quest: hear a question and pick the answer, or read an answer and pick its question word
-const QDET = { id: 'qdet', w: 1, after: '2-3', talk: 'qdet', name: '問句小偵探', icon: '🔍', hint: '聽問句找答案，看答案找問句', mark: '❓' };
+const QDET = { id: 'qdet', w: 1, after: '2-3', talk: 'qdet', name: '問句小偵探', icon: '🔍', hint: '聽問句找答案，看答案找問句', mark: '❓', vers: ['basic'] };
 const QDET_POS = { wide: [34, 86], tall: [14, 66] };
 const QDET_WORDS = { which: ['👆', 'Which', '哪一個'], who: ['👤', 'Who', '誰'], what: ['🎁', 'What', '什麼'], where: ['📍', 'Where', '哪裡'], when: ['⏰', 'When', '什麼時候'] };
 // each little scene answers all four questions: [short answer] and [question, full answer]
