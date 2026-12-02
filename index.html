@@ -2206,7 +2206,7 @@ function makeMissions(p) {
   const mc = [], cc = [], like = talkOf(2, 'basic');
   Object.keys(VERSIONS).filter(v => p.levels[v]).forEach(ver => {
     const st = p.levels[ver].stars;
-    if ((st['1-3'] || 0) > 0) mc.push({ key: `side:${ver}:${MYDAY.id}`, goal: 1, ver, side: MYDAY.id, w: MYDAY.w, icon: MYDAY.icon, text: `玩「${VERSIONS[ver].name}」${MYDAY.name}` });
+    if (MYDAY.vers.includes(ver) && (st['1-3'] || 0) > 0) mc.push({ key: `side:${ver}:${MYDAY.id}`, goal: 1, ver, side: MYDAY.id, w: MYDAY.w, icon: MYDAY.icon, text: `玩「${VERSIONS[ver].name}」${MYDAY.name}` });
     if ((st['2-4'] || 0) > 0 && (st['3-2'] || 0) > 0) cc.push({ key: `side:${ver}:${like.id}`, goal: 1, ver, side: like.id, w: like.w, icon: like.icon, text: `玩「${VERSIONS[ver].name}」${like.name}` });
   });
   if (secretOn(p)) {
@@ -2234,9 +2234,9 @@ function dailyState() {
   const p = P(), t = todayStr();
   if (p.daily.date !== t) p.daily = { date: t, correct: 0, played: 0, three: 0 };
   // a list made before the question and conversation missions existed is made again, unless a mission on it is already done
-  if (p.daily.list && (p.daily.qv || 0) < 5 && !p.daily.got.some(Boolean)) delete p.daily.list;
+  if (p.daily.list && (p.daily.qv || 0) < 6 && !p.daily.got.some(Boolean)) delete p.daily.list;
   if (!p.daily.list) {
-    p.daily.list = makeMissions(p); p.daily.got = p.daily.list.map(() => 0); p.daily.qv = 5;
+    p.daily.list = makeMissions(p); p.daily.got = p.daily.list.map(() => 0); p.daily.qv = 6;
     // today's single mission from before was already paid
     if (p.daily.done) p.daily.got[0] = 1;
   }
@@ -2886,7 +2886,7 @@ TALK_GAMES.qdet = ctx => {
   round();
 };
 // "How was your day?": what the child ate and did today, said in the past the way an online teacher asks it
-const MYDAY = { id: 'myday', w: 0, after: '1-3', talk: 'myday', name: '今天過得怎麼樣？', icon: '🍱', hint: '說說今天吃了什麼、做了什麼', mark: '💬' };
+const MYDAY = { id: 'myday', w: 0, after: '1-3', talk: 'myday', name: '今天過得怎麼樣？', icon: '🍱', hint: '說說今天吃了什麼、做了什麼', mark: '💬', vers: ['basic', 'adv'] };
 // the side quests that sit off the third stage, one world each
 const EXTRA_TALKS = [MYDAY, QDET];
 const MY_BREAKFAST = [['🍞', 'bread'], ['🥚', 'eggs'], ['🥣', 'cereal'], ['🥞', 'pancakes'], ['🍙', 'a rice ball'], ['🥪', 'a sandwich'], ['🍚', 'rice']];
