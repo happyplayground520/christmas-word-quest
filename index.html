@@ -879,6 +879,13 @@ button.chip:active { background: var(--night-2); }
 @media (orientation: portrait), (max-width: 760px) {
   .cabin-view canvas { max-height: 44vh; max-height: 44dvh; }
 }
+/* the shop can be folded away, so the room gets the whole width for decorating */
+.roomsrow { display: flex; gap: 8px; align-items: flex-start; }
+.roomsrow .rooms { flex: 1; min-width: 0; }
+.shoptog { background: var(--gold-l); color: var(--ink); box-shadow: 0 4px 0 var(--gold-d); }
+.cabin.wide { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.cabin.wide .shop { display: none; }
+.cabin.wide .cabin-view canvas { max-height: calc(100vh - 200px); max-height: calc(100dvh - 200px); }
 .cabin-view .row { margin: 0; justify-content: flex-start; align-items: center; flex-wrap: wrap; }
 .ctip { margin: 0; color: var(--frost); font-size: 17px; }
 .treepick { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -1503,7 +1510,7 @@ button.chip:active { background: var(--night-2); }
   <section class="screen" id="cabin" hidden>
     <div class="cabin">
       <div class="cabin-view">
-        <div class="rooms" id="roomTabs"></div>
+        <div class="roomsrow"><div class="rooms" id="roomTabs"></div><button class="rtab shoptog" id="shopTog"></button></div>
         <canvas id="cabinCv" width="1600" height="1000" aria-label="聖誕小屋"></canvas>
         <div class="sizerow" id="sizeRow" hidden><span class="szname"></span><button class="btn alt" data-z="-" data-zy>➖ 變小</button><button class="btn alt" data-z="+" data-zy>➕ 變大</button><button class="btn alt" data-z="0" data-zy>↺ 原來大小</button></div>
         <div class="row"><button class="btn" id="postcardBtn" data-zy>💌 做明信片</button><p class="ctip" id="cabinTip"></p></div>
@@ -5602,6 +5609,18 @@ $('#peoplePick').addEventListener('click', e => {
   }
   save(); renderPeoplePick(); paintCabin();
 });
+// the shop column folds away; remembered on this device
+let shopOpen = true;
+try { shopOpen = localStorage.getItem('xmas-shop-open') !== '0'; } catch (e) {}
+function renderShopTog() {
+  $('.cabin').classList.toggle('wide', !shopOpen);
+  $('#shopTog').innerHTML = `<span class="ri">${shopOpen ? '⏩' : '🛍️'}</span><span>${zy(shopOpen ? '收起商店' : '打開商店')}</span>`;
+}
+$('#shopTog').onclick = () => {
+  shopOpen = !shopOpen; sfx.flip();
+  try { localStorage.setItem('xmas-shop-open', shopOpen ? '1' : '0'); } catch (e) {}
+  renderShopTog(); paintCabin();
+};
 let roomConfirm = null;
 function renderRoomTabs() {
   const p = P(), cur = curRoom();
@@ -5631,7 +5650,7 @@ $('#roomTabs').addEventListener('click', e => {
 });
 function renderCabin() {
   const p = P();
-  renderRoomTabs();
+  renderRoomTabs(); renderShopTog();
   $('.treepick').hidden = curRoom() !== 'living';
   renderTreePick(); renderWallPick(); renderPeoplePick();
   paintCabin();
